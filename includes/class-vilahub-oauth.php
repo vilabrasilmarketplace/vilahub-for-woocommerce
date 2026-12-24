@@ -108,7 +108,7 @@ final class VilaHub_OAuth {
     private static function validate_tokens(array $tokens): void {
         if (!preg_match('/^vh_live_[A-Za-z0-9_-]{43}$/', $tokens['access_token'] ?? '') ||
             !preg_match('/^vh_refresh_[A-Za-z0-9_-]{43}$/', $tokens['refresh_token'] ?? '') ||
-            ($tokens['token_type'] ?? '') !== 'Bearer' || (int) ($tokens['expires_in'] ?? 0) < 60 ||
+            strcasecmp((string) ($tokens['token_type'] ?? ''), 'Bearer') !== 0 || (int) ($tokens['expires_in'] ?? 0) < 60 ||
             (int) $tokens['expires_in'] > 86400 || empty($tokens['credential_id']) || empty($tokens['tenant_id'])) {
             throw new RuntimeException('O VilaHub não confirmou uma autorização válida.');
         }
@@ -172,21 +172,56 @@ final class VilaHub_OAuth {
         delete_option('vilahub_oauth_tokens');
         delete_option('vilahub_api_secret');
     }
+    private static function error_detail(mixed $result): string {
+        if (!is_array($result)) { return ''; }
+        $detail = $result['error_description'] ?? $result['message'] ?? $result['detail'] ?? '';
+        if (!is_string($detail)) { return ''; }
+        $detail = html_entity_decode(wp_strip_all_tags($detail), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $detail = trim((string) preg_replace('/\s+/u', ' ', sanitize_text_field($detail)));
+        return $detail === '' ? '' : VilaHub_Product::truncate($detail, 300);
+    }
+    private static function oauth_error(int $status, mixed $result, string $request_id = '', int $retry_after = 0): VilaHub_Api_Exception {
+        $code = is_array($result) ? strtolower(trim((string) ($result['error'] ?? $result['code'] ?? ''))) : '';
+        $retry_after = $retry_after > 0 ? min(300, $retry_after) : 0;
+        if ($status === 429) {
+            return new VilaHub_Api_Exception('O VilaHub limitou temporariamente as tentativas de conexão. Aguarde alguns instantes e tente novamente.', 429, 'OAUTH_UNAVAILABLE', $request_id, $retry_after);
+        }
+        if ($status >= 500 || in_array($code, array('server_error', 'temporarily_unavailable'), true)) {
+            return new VilaHub_Api_Exception('O VilaHub está temporariamente indisponível. Aguarde alguns instantes e tente novamente.', $status >= 500 ? $status : 503, 'OAUTH_UNAVAILABLE', $request_id, $retry_after ?: 30);
+        }
+        if ($code === 'invalid_grant') {
+            return new VilaHub_Api_Exception('A autorização expirou ou foi revogada. Clique em Conectar ao VilaHub.', 401, 'INVALID_API_KEY', $request_id, $retry_after);
+        }
+        if ($code === 'invalid_client') {
+            return new VilaHub_Api_Exception('O VilaHub recusou a identificação deste plugin. Atualize o plugin e tente novamente.', 401, 'INVALID_API_KEY', $request_id, $retry_after);
+        }
+        $detail = self::error_detail($result);
+        if ($detail !== '') {
+            return new VilaHub_Api_Exception($detail, $status >= 400 && $status < 600 ? $status : 400, 'OAUTH_REJECTED', $request_id, $retry_after);
+        }
+        if ($status >= 200 && $status < 300) {
+            return new VilaHub_Api_Exception('O VilaHub retornou uma resposta inválida ao concluir a conexão. Tente novamente.', 502, 'INVALID_RESPONSE', $request_id, $retry_after);
+        }
+        $reference = $request_id !== '' ? ' Referência para suporte: ' . $request_id . '.' : '';
+        return new VilaHub_Api_Exception('O VilaHub não concluiu a conexão (HTTP ' . $status . '). Tente novamente.' . $reference, $status >= 400 && $status < 600 ? $status : 502, 'OAUTH_UNAVAILABLE', $request_id, $retry_after);
+    }
     private static function http(string $path, array $body): array {
         $response = wp_safe_remote_post(self::ISSUER . '/api/oauth/' . $path, array(
             'timeout' => 25, 'redirection' => 0, 'sslverify' => true, 'limit_response_size' => 32768,
-            'headers' => array('Content-Type' => 'application/json', 'Accept' => 'application/json'),
+            'headers' => array('Content-Type' => 'application/json', 'Accept' => 'application/json', 'User-Agent' => 'VilaHub-WooCommerce/' . (defined('VILAHUB_WC_VERSION') ? VILAHUB_WC_VERSION : 'unknown')),
             'body' => VilaHub_Store::json($body)
         ));
         if (is_wp_error($response)) { throw new VilaHub_Api_Exception('Não foi possível confirmar a conexão com o VilaHub. Tente novamente.', 503, 'OAUTH_UNAVAILABLE', '', 30); }
         $status = (int) wp_remote_retrieve_response_code($response);
-        $result = json_decode(wp_remote_retrieve_body($response), true);
-        if ($status < 200 || $status >= 300 || !is_array($result)) {
-            $invalid = is_array($result) && in_array($result['error'] ?? '', array('invalid_grant', 'invalid_client'), true);
-            /* phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception data is escaped when rendered. */
-            throw new VilaHub_Api_Exception($invalid ? 'A autorização expirou ou foi revogada. Clique em Conectar ao VilaHub.' : 'O VilaHub não concluiu a conexão. Tente novamente.',
-                $invalid ? 401 : ($status >= 500 || $status === 429 ? $status : 400), $invalid ? 'INVALID_API_KEY' : 'OAUTH_UNAVAILABLE', '', 30);
-            /* phpcs:enable WordPress.Security.EscapeOutput.ExceptionNotEscaped */
+        $raw = (string) wp_remote_retrieve_body($response);
+        $result = $raw === '' ? null : json_decode($raw, true);
+        $request_id = sanitize_text_field((string) wp_remote_retrieve_header($response, 'x-request-id'));
+        if ($status < 200 || $status >= 300) {
+            throw self::oauth_error($status, $result, $request_id, (int) wp_remote_retrieve_header($response, 'retry-after'));
+        }
+        if ($status === 204 || ($path === 'revoke' && trim($raw) === '')) { return array(); }
+        if (!is_array($result)) {
+            throw new VilaHub_Api_Exception('O VilaHub retornou uma resposta inválida ao concluir a conexão. Tente novamente.', 502, 'INVALID_RESPONSE', $request_id, 30);
         }
         return $result;
     }

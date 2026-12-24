@@ -1,42 +1,46 @@
-# Verificação da versão 1.0.7
+# Verificação da versão 1.0.8
 
-Data: 20/11/2026
+Data: 24/12/2026
 
 ## Escopo
 
-A versão 1.0.7 reposiciona o plugin para buscas com intenção de integração:
+A versão 1.0.8 corrige o tratamento das respostas OAuth do VilaHub:
 
-- adota o nome `Integração WooCommerce: Mercado Livre, Shopee e Magalu – VilaHub`;
-- remove `woocommerce` das tags, pois o termo já integra o título e a descrição;
-- mantém Mercado Livre, Shopee, Magalu e Amazon;
-- adiciona TikTok Shop como quinta tag;
-- preserva o comportamento funcional da versão 1.0.6.
+- preserva a descrição segura devolvida pelo serviço quando a conexão é recusada por validação;
+- diferencia limite de tentativas, indisponibilidade temporária e resposta HTTP inválida;
+- compara códigos OAuth sem diferenciar maiúsculas de minúsculas;
+- aceita respostas 204 sem corpo e objeto vazio na revogação;
+- aceita o tipo de token Bearer sem diferenciar maiúsculas de minúsculas.
 
 ## Validação técnica
 
-- Os arquivos PHP passaram em `php -l` usando PHP 8.1.
-- O teste `tests/support-chat-test.php` passou.
-- `assets/support-chat.js` passou em `node --check`.
-- O cabeçalho declara `Version: 1.0.7`.
-- `VILAHUB_WC_VERSION` está em `1.0.7`.
-- O `readme.txt` declara `Stable tag: 1.0.7`.
-- A API do WordPress.org responde com a versão 1.0.7.
-- O diretório retorna as tags `amazon`, `magalu`, `mercado-livre`, `shopee` e `tiktok-shop`.
+- Todos os arquivos PHP passaram em `php -l` com PHP 8.3.38.
+- `php tests/oauth-test.php` passou, cobrindo sucesso 201, invalid_grant, invalid_client, campo inválido, 429 com Retry-After, 503 com HTML, rejeição sem descrição, falha de rede do WordPress, JSON inválido, revogação 204/objeto vazio e token Bearer.
+- `php tests/support-chat-test.php` passou.
+- O cabeçalho do plugin declara `Version: 1.0.8`.
+- `VILAHUB_WC_VERSION` está em `1.0.8`.
+- O `readme.txt` declara `Stable tag: 1.0.8`.
 
-## Pacote oficial
+## Contrato público conferido
 
-- URL: `https://downloads.wordpress.org/plugin/vilahub-for-woocommerce.1.0.7.zip`
-- Tamanho: 465.699 bytes.
-- Arquivos internos: 38.
-- SHA-256: `2e881ee8438288a93beb27036b09995e00c396fa50b0aabd6fcd9a240400604c`.
+Em 24/12/2026, o endpoint `POST /api/oauth/requests` aceitou o mesmo formato PKCE gerado pelo plugin para a loja afetada e respondeu `201 Created` com URL de autorização válida. O endpoint `POST /api/oauth/token` respondeu com JSON e códigos OAuth estruturados para entradas inválidas. O endpoint `POST /api/oauth/revoke` respondeu `200` com objeto JSON vazio.
 
-Os 38 arquivos do pacote oficial possuem conteúdo idêntico à tag `1.0.7` do SVN.
+O método `VilaHub_OAuth::http` corrigido também foi executado contra esses três endpoints públicos com um código fictício: a criação retornou URL válida, o token inválido foi classificado como `invalid_grant` e a revogação retornou o objeto vazio esperado. Nenhum token real foi obtido ou armazenado.
+
+## Limite da validação
+
+Não havia sessão administrativa autenticada da loja disponível neste ambiente. Por isso, a troca de um código de autorização real e a gravação dos tokens no WordPress não puderam ser executadas de ponta a ponta. Depois da atualização, uma nova tentativa de conexão exibirá a causa específica caso o VilaHub ainda recuse a autorização.
 
 ## Publicação
 
-- Revisão do trunk: `3813033`.
-- Tag `1.0.7`: revisão `3813034`.
+A versão 1.0.8 foi publicada no diretório oficial do WordPress.org:
 
-## Conclusão
+- Trunk: revisão SVN `3888907`.
+- Tag `tags/1.0.8`: revisão SVN `3888908`.
+- A API do WordPress.org respondeu com a versão `1.0.8` em 24/12/2026.
+- Pacote oficial: `https://downloads.wordpress.org/plugin/vilahub-for-woocommerce.1.0.8.zip`.
+- Tamanho: 466.551 bytes.
+- Conteúdo: 38 arquivos e 4 diretórios, idêntico à estrutura da versão anterior.
+- SHA-256: `fd3e9440819b3ac6c421e49d8606806df83c38bd9ba27e980e42ae9549fe0521`.
 
-A correção foi publicada no diretório oficial do WordPress.org. Nenhuma instalação de cliente foi alterada e cada loja decide quando atualizar.
+O pacote oficial foi baixado e conferido: o bootstrap declara `Version: 1.0.8`, `VILAHUB_WC_VERSION` está em `1.0.8`, o `readme.txt` declara `Stable tag: 1.0.8` e a classe OAuth contém a correção publicada.

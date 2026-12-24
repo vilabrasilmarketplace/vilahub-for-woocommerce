@@ -4,7 +4,7 @@ Tags: mercado-livre, shopee, magalu, amazon, tiktok-shop
 Requires at least: 6.5
 Tested up to: 7.1.5
 Requires PHP: 8.1
-Stable tag: 1.0.7
+Stable tag: 1.0.8
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -136,6 +136,11 @@ Visit https://vilahub.com.br/ajuda/plugin-woocommerce-instalacao for the install
 
 == Changelog ==
 
+= 1.0.8 =
+* Preserves structured OAuth error details from VilaHub instead of showing only a generic connection failure.
+* Distinguishes rate limits, temporary service unavailability and invalid responses during store authorization.
+* Accepts empty successful revoke responses and case-insensitive Bearer token types.
+
 = 1.0.7 =
 * Repositions the plugin name around WooCommerce and the supported sales channels.
 * Replaces the generic WooCommerce tag with specific marketplace terms.
@@ -178,6 +183,9 @@ Visit https://vilahub.com.br/ajuda/plugin-woocommerce-instalacao for the install
 * Initial public release.
 
 == Upgrade Notice ==
+
+= 1.0.8 =
+Fixes store OAuth connection diagnostics and response handling. No migration or configuration change is required.
 
 = 1.0.7 =
 Directory name and discovery update. No migration or configuration change is required.

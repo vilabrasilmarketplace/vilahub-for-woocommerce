@@ -1,5 +1,12 @@
 # Histórico de versões
 
+## 1.0.8
+
+- Preserva os erros estruturados devolvidos pelo VilaHub durante a autorização da loja, em vez de exibir apenas uma falha genérica.
+- Diferencia limite de tentativas, indisponibilidade temporária e resposta inválida ao conectar a loja.
+- Aceita respostas de sucesso sem corpo na revogação e o tipo de token Bearer sem diferenciar maiúsculas de minúsculas.
+- Mantém inalterados os fluxos de marketplaces, produtos, pedidos, fiscal e financeiro.
+
 ## 1.0.7
 
 - Atualiza o nome do plugin para explicar a integração WooCommerce com canais de venda.
