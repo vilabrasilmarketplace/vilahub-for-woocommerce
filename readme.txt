@@ -4,197 +4,204 @@ Tags: mercado-livre, shopee, magalu, amazon, tiktok-shop
 Requires at least: 6.5
 Tested up to: 7.1.5
 Requires PHP: 8.1
-Stable tag: 1.0.8
+Stable tag: 1.0.9
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Connect a WooCommerce store to Mercado Livre, Shopee, Magalu, Amazon, TikTok Shop, SHEIN and other marketplaces. Manage products, orders, inventory and fiscal documents.
+Conecte uma loja WooCommerce ao Mercado Livre, Shopee, Magalu, Amazon, TikTok Shop, SHEIN e outros marketplaces. Gerencie produtos, pedidos, estoque e documentos fiscais.
 
 == Description ==
 
-VilaHub connects WooCommerce to its external integration service. From WordPress, authorized stores can connect marketplace accounts, configure prices, send products, review publication results and manage supported marketplace orders.
+O VilaHub conecta o WooCommerce ao seu serviço externo de integração. Pelo WordPress, lojas autorizadas podem conectar contas de marketplace, configurar preços, enviar produtos, conferir resultados de publicação e gerenciar pedidos de marketplace compatíveis.
 
-* Explicit OAuth authorization with PKCE, without sharing the WordPress password.
-* Product selection, destination-account confirmation, price review and explicit publication confirmation.
-* Background transmission of products, variations, prices, inventory, images and supported attributes.
-* Publication status, marketplace validation and supported category or attribute correction.
-* A separate marketplace-order area; imported marketplace sales are not native WooCommerce orders.
-* Inventory authority can be set to WooCommerce or a connected ERP, with idempotent local deductions when applicable.
-* Fiscal documents and shipping labels remain behind a separate user action.
-* Fiscal, billing and support screens remain linked to the authorized VilaHub company.
+* Autorização explícita com OAuth e PKCE, sem compartilhar a senha do WordPress.
+* Seleção de produtos, confirmação da conta de destino, revisão de preços e confirmação explícita de publicação.
+* Transmissão em segundo plano de produtos, variações, preços, estoque, imagens e atributos compatíveis.
+* Situação da publicação, validação do marketplace e correção de categoria ou atributo quando compatível.
+* Área separada para pedidos de marketplace; vendas importadas desses canais não são pedidos nativos do WooCommerce.
+* A autoridade sobre o estoque pode ser o WooCommerce ou um ERP conectado, com baixas locais idempotentes quando aplicável.
+* Documentos fiscais e etiquetas de envio continuam dependendo de uma ação separada do usuário.
+* As telas Fiscal, Financeiro e Suporte continuam vinculadas à empresa autorizada no VilaHub.
 
-VilaHub for WooCommerce requires WooCommerce 9.0+, WordPress 6.5+, PHP 8.1+, OpenSSL, HTTPS and a VilaHub account. The plugin interface is available in Brazilian Portuguese. HPOS and legacy WooCommerce storage are supported.
+O VilaHub para WooCommerce requer WooCommerce 9.0 ou superior, WordPress 6.5 ou superior, PHP 8.1 ou superior, OpenSSL, HTTPS e uma conta VilaHub. A interface do plugin está disponível em português do Brasil. Há suporte ao HPOS e ao armazenamento legado do WooCommerce.
 
-Documentation and installation:
+Documentação e instalação:
 
 * https://vilahub.com.br/woocommerce
 * https://vilahub.com.br/woocommerce-mercado-livre
 * https://vilahub.com.br/woocommerce-shopee
 * https://vilahub.com.br/woocommerce-amazon
 
-== External service and data transmission ==
+== Serviço externo e transmissão de dados ==
 
-The plugin depends on VilaHub for catalog management, marketplace connections, the publication queue, marketplace orders and supported fiscal or shipping services. These operations do not work offline.
+O plugin depende do VilaHub para gerenciar catálogo, conexões de marketplace, fila de publicação, pedidos de marketplace e serviços fiscais ou de envio compatíveis. Essas operações não funcionam offline.
 
-Service endpoints: https://vilahub.com.br/api/v1 and https://vilahub.com.br/api/oauth. Connection authorization is hosted at https://vilahub.com.br/conectar/woocommerce. API calls use HTTPS. Official marketplace authorization pages open only after the merchant chooses to connect an account.
+Endpoints do serviço: https://vilahub.com.br/api/v1 e https://vilahub.com.br/api/oauth. A autorização da conexão é hospedada em https://vilahub.com.br/conectar/woocommerce. As chamadas à API usam HTTPS. As páginas oficiais de autorização de marketplace só são abertas depois que o lojista escolhe conectar uma conta.
 
-Data is exchanged as follows:
+Os dados são trocados da seguinte forma:
 
-* Connection requests send the callback URL, installation or client identifiers, and OAuth PKCE/state parameters. Tokens are encrypted locally with keys derived from WordPress security salts. Authorization can be revoked, and older authorizations do not receive new scopes silently.
-* A product-restriction preview sends IDs, titles, descriptions and brands in limited batches. It does not publish products.
-* An explicit send or enabled synchronization may transmit SKU, title, plain-text description, brand, GTIN, price, inventory, dimensions, weight, tags, public image URLs, variations, attributes, NCM/unit when configured, and local installation or operation identifiers.
-* Channel connection requests send seller or store identifiers, company tax identifiers when provided, and credentials entered for providers based on keys. OAuth providers use their official flow. The plugin does not download executable code from VilaHub.
-* After order permission and account activation, periodic requests may receive buyer, contact and address data, items, totals, payment status, fulfillment and tracking, fiscal status and document references. The available fields depend on the marketplace and are stored in private plugin tables.
-* Enabling order import, choosing inventory authority, confirming links, and explicit order, fiscal or shipping actions are sent to VilaHub. Native WooCommerce orders are not sent through this marketplace-order feature.
-* Fiscal configuration sends issuer, address, contact, accountant and tax data. An administrator may send an A1 PFX/P12 certificate with its password or an authorized XML document. Document emission, lookup, marketplace submission and label requests use VilaHub and the authorized providers. No fiscal document is emitted merely by opening or importing an order.
-* Billing screens request subscription, usage, invoice, credit and dropshipping-commission summaries. Payments remain on the authenticated VilaHub site; the plugin does not collect card or banking credentials.
-* Support chat sends the question, page, plugin version and store URL. A transfer to human support sends the conversation history and account identity. Never send passwords, tokens, certificates or banking credentials through chat.
+* Solicitações de conexão enviam a URL de retorno, identificadores da instalação ou do cliente e parâmetros OAuth de PKCE/state. Os tokens são criptografados localmente com chaves derivadas dos salts de segurança do WordPress. A autorização pode ser revogada, e autorizações antigas não recebem novas permissões silenciosamente.
+* Uma prévia de restrição de produto envia IDs, títulos, descrições e marcas em lotes limitados. Ela não publica produtos.
+* Um envio explícito ou uma sincronização habilitada pode transmitir SKU, título, descrição em texto simples, marca, GTIN, preço, estoque, dimensões, peso, tags, URLs públicas de imagens, variações, atributos, NCM/unidade quando configurados e identificadores locais da instalação ou da operação.
+* Solicitações de conexão de canal enviam identificadores de vendedor ou loja, identificadores fiscais da empresa quando informados e credenciais digitadas para provedores baseados em chave. Provedores OAuth usam o fluxo oficial. O plugin não baixa código executável do VilaHub.
+* Após a permissão de pedidos e a ativação da conta, solicitações periódicas podem receber dados de comprador, contato e endereço, itens, totais, situação de pagamento, expedição e rastreamento, situação fiscal e referências de documentos. Os campos disponíveis dependem do marketplace e ficam armazenados em tabelas privadas do plugin.
+* A habilitação da importação de pedidos, a escolha da autoridade de estoque, a confirmação de vínculos e ações explícitas de pedido, fiscal ou envio são enviadas ao VilaHub. Pedidos nativos do WooCommerce não são enviados por este recurso de pedidos de marketplace.
+* A configuração fiscal envia dados do emitente, endereço, contato, contador e tributos. Um administrador pode enviar um certificado A1 PFX/P12 com sua senha ou um documento XML autorizado. A emissão de documentos, consulta, envio ao marketplace e solicitações de etiqueta usam o VilaHub e os provedores autorizados. Nenhum documento fiscal é emitido apenas por abrir ou importar um pedido.
+* Telas financeiras solicitam resumos de assinatura, uso, faturas, créditos e comissões de dropshipping. Os pagamentos continuam no site autenticado do VilaHub; o plugin não coleta credenciais de cartão ou bancárias.
+* O chat de suporte envia a pergunta, a página, a versão do plugin e a URL da loja. Uma transferência para atendimento humano envia o histórico da conversa e a identidade da conta. Nunca envie senhas, tokens, certificados ou credenciais bancárias pelo chat.
 
-The plugin does not send WordPress passwords, card or banking credentials, or lists of native WooCommerce orders. It processes buyer and fiscal data as described above; include this flow in the store privacy policy. Public product images may be fetched from supplied HTTPS URLs, limited to ten URLs and ten MB per image.
+O plugin não envia senhas do WordPress, credenciais de cartão ou bancárias nem listas de pedidos nativos do WooCommerce. Ele processa dados de compradores e fiscais conforme descrito acima; inclua esse fluxo na política de privacidade da loja. Imagens públicas de produtos podem ser obtidas das URLs HTTPS informadas, limitadas a dez URLs e dez MB por imagem.
 
-Optional WhatsApp support opens only after a click and does not automatically receive buyer or order data.
+O suporte opcional por WhatsApp só abre após um clique e não recebe automaticamente dados de compradores ou pedidos.
 
-* Service: https://vilahub.com.br
-* Terms: https://vilahub.com.br/termos
-* Privacy: https://vilahub.com.br/privacidade
-* Plans: https://vilahub.com.br/planos
-* API documentation: https://vilahub.com.br/api/v1/docs
+* Serviço: https://vilahub.com.br
+* Termos: https://vilahub.com.br/termos
+* Privacidade: https://vilahub.com.br/privacidade
+* Planos: https://vilahub.com.br/planos
+* Documentação da API: https://vilahub.com.br/api/v1/docs
 
-== Source code and assets ==
+== Código-fonte e arquivos ==
 
-The complete readable source code is included in the distributed package. PHP, JavaScript, CSS and vector assets are distributed as source files. No compiled, generated, obfuscated or minified code is required at runtime. The package has no dependency-installation or build step: the files in the package are the maintained files.
+O código-fonte completo e legível está incluído no pacote distribuído. PHP, JavaScript, CSS e arquivos vetoriais são distribuídos como código-fonte. Nenhum código compilado, gerado, ofuscado ou minificado é necessário em tempo de execução. O pacote não exige instalação de dependências nem etapa de build: os arquivos do pacote são os próprios arquivos mantidos no projeto.
 
-== Plans and integrations ==
+== Planos e integrações ==
 
-The external service includes a permanent Free plan with up to ten products and one active integration per company, a 30-day Full trial when eligible, and paid use under current terms. Limits apply to the VilaHub company, not only to this store.
+O serviço externo inclui um plano Grátis permanente com até dez produtos e uma integração ativa por empresa, um teste Full de 30 dias quando elegível e uso pago conforme os termos vigentes. Os limites valem para a empresa no VilaHub, não apenas para esta loja.
 
-The wider VilaHub ecosystem includes Mercado Livre, Magalu, Shopee, VilaBrasil/Medusa, Amazon, TikTok Shop, MadeiraMadeira, Leroy Merlin, Netshoes/Zattini, Americanas/B2W, SHEIN, Carrefour, AliExpress, Dafiti, Bling, ERP TINY/Olist, Omie, WooCommerce, Loja Integrada, Nuvemshop, Shopify, Yampi and Tray. Features, approval and availability vary by provider and account. This list does not promise identical operations or a direct plugin connector for every service.
+O ecossistema VilaHub inclui Mercado Livre, Magalu, Shopee, VilaBrasil/Medusa, Amazon, TikTok Shop, MadeiraMadeira, Leroy Merlin, Netshoes/Zattini, Americanas/B2W, SHEIN, Carrefour, AliExpress, Dafiti, Bling, ERP TINY/Olist, Omie, WooCommerce, Loja Integrada, Nuvemshop, Shopify, Yampi e Tray. Recursos, aprovação e disponibilidade variam conforme o provedor e a conta. Esta lista não promete operações idênticas nem conector direto do plugin para todos os serviços.
 
-== Supported operations ==
+== Operações compatíveis ==
 
-Connection screens are available for Mercado Livre, Shopee, Magalu, Amazon, TikTok Shop, VilaBrasil, SHEIN, Netshoes, MadeiraMadeira, Americanas/SkyHub and Leroy Merlin. Marketplace order receiving is currently offered for Mercado Livre, Magalu, Shopee, TikTok Shop, VilaBrasil and MadeiraMadeira after each account is activated.
+Telas de conexão estão disponíveis para Mercado Livre, Shopee, Magalu, Amazon, TikTok Shop, VilaBrasil, SHEIN, Netshoes, MadeiraMadeira, Americanas/SkyHub e Leroy Merlin. O recebimento de pedidos de marketplace é oferecido atualmente para Mercado Livre, Magalu, Shopee, TikTok Shop, VilaBrasil e MadeiraMadeira após a ativação de cada conta.
 
-* Magalu: fiscal profile and A1 configuration, preview, direct emission for CRT 1, lookup, authorized external XML, submission, XML/DANFE and available labels. Other tax regimes use authorized external XML when supported.
-* Mercado Livre: official shipping-label PDF subject to fulfillment and printing-availability checks. Fiscal document submission is not part of this flow.
-* TikTok Shop: package lookup, validated authorized XML and shipping documents when released by the channel. Unsupported grouping or dispatch remains in Seller Center.
-* Shopee, VilaBrasil and MadeiraMadeira: order information and documents supplied by the service; this version does not add a generic fiscal or shipping-label action.
+* Magalu: perfil fiscal e configuração A1, prévia, emissão direta para CRT 1, consulta, XML externo autorizado, envio, XML/DANFE e etiquetas disponíveis. Outros regimes tributários usam XML externo autorizado quando compatível.
+* Mercado Livre: PDF oficial de etiqueta de envio, sujeito às verificações de cumprimento e disponibilidade de impressão. O envio de documento fiscal não faz parte deste fluxo.
+* TikTok Shop: consulta de pacotes, XML autorizado validado e documentos de envio quando liberados pelo canal. Agrupamentos ou despachos não compatíveis continuam no Seller Center.
+* Shopee, VilaBrasil e MadeiraMadeira: informações do pedido e documentos fornecidos pelo serviço; esta versão não adiciona uma ação genérica de documento fiscal ou etiqueta de envio.
 
-Mercado Livre and Shopee offer category and attribute preparation when supported. Connecting Amazon, SHEIN or Leroy Merlin does not create a generic bulk publisher. Provider credentials, account approval and channel rules always apply.
+Mercado Livre e Shopee oferecem preparação de categoria e atributos quando compatível. Conectar Amazon, SHEIN ou Leroy Merlin não cria um publicador genérico em lote. Credenciais do provedor, aprovação da conta e regras do canal sempre se aplicam.
 
 == Installation ==
 
-1. Install WooCommerce and activate VilaHub.
-2. Open VilaHub > Home, choose Start, sign in to or create the service account, confirm the company and authorize the store.
-3. Use VilaHub > Connect Sales Channel to authorize an account; manage connected accounts in My Integrations.
-4. In Products > All Products, select items, choose Send to Marketplace, select the destination, apply, review prices and confirm.
-5. Review results in VilaHub > Published Products.
-6. In VilaHub > Orders, configure receiving, activate the account and choose WooCommerce or an ERP as inventory authority. Reauthorize if an older connection does not include the required scopes.
-7. Manage marketplace orders, item links, inventory exceptions and available documents in the separate marketplace-order screen.
+1. Instale o WooCommerce e ative o VilaHub.
+2. Abra VilaHub > Início, escolha Começar, entre ou crie sua conta no serviço, confirme a empresa e autorize a loja.
+3. Use VilaHub > Conectar Canal de Venda para autorizar uma conta; gerencie as contas conectadas em Minhas Integrações.
+4. Em Produtos > Todos os produtos, selecione os itens, escolha Enviar ao Marketplace, selecione o destino, aplique, revise os preços e confirme.
+5. Confira os resultados em VilaHub > Produtos publicados.
+6. Em VilaHub > Pedidos, configure o recebimento, ative a conta e escolha o WooCommerce ou um ERP como autoridade de estoque. Reautorize se uma conexão antiga não incluir as permissões necessárias.
+7. Gerencie pedidos de marketplace, vínculos de itens, exceções de estoque e documentos disponíveis na tela separada de pedidos de marketplace.
 
-You do not need to enter a WooCommerce REST key or the WordPress password. Older VilaHub manual keys remain compatible. Never activate a second copy from another plugin folder on the same store.
+Você não precisa informar uma chave REST do WooCommerce nem a senha do WordPress. Chaves manuais antigas do VilaHub continuam compatíveis. Nunca ative uma segunda cópia do plugin em outra pasta na mesma loja.
 
 == Frequently Asked Questions ==
 
-= Does VilaHub replace WooCommerce? =
+= O VilaHub substitui o WooCommerce? =
 
-No. WooCommerce remains the store and can remain the catalog source. VilaHub adds a connected marketplace workflow for authorized accounts.
+Não. O WooCommerce continua sendo a loja e pode continuar sendo a origem do catálogo. O VilaHub adiciona um fluxo conectado de marketplaces para contas autorizadas.
 
-= Can I connect WooCommerce to Mercado Livre? =
+= Posso conectar o WooCommerce ao Mercado Livre? =
 
-Yes. Connect the store through the official plugin and authorize the Mercado Livre account through the marketplace flow. Product selection, price review and publication confirmation remain explicit.
+Sim. Conecte a loja pelo plugin oficial e autorize a conta do Mercado Livre pelo fluxo do marketplace. A seleção de produtos, a revisão de preços e a confirmação de publicação continuam explícitas.
 
-= Can I connect WooCommerce to Shopee? =
+= Posso conectar o WooCommerce à Shopee? =
 
-Yes. WooCommerce products can be prepared for Shopee categories, attributes and variations. Start with a controlled product sample and confirm prices, inventory and publication results.
+Sim. Produtos do WooCommerce podem ser preparados para categorias, atributos e variações da Shopee. Comece com uma amostra controlada de produtos e confirme preços, estoque e resultados de publicação.
 
-= Which marketplaces are supported? =
+= Quais marketplaces são compatíveis? =
 
-The directory listing presents Mercado Livre, Shopee, Magalu and Amazon as primary search tags. VilaHub also exposes connection screens for TikTok Shop, VilaBrasil, SHEIN, Netshoes, MadeiraMadeira, Americanas/SkyHub and Leroy Merlin. Availability depends on the account, provider and plan.
+O diretório apresenta Mercado Livre, Shopee, Magalu e Amazon como tags principais de busca. O VilaHub também oferece telas de conexão para TikTok Shop, VilaBrasil, SHEIN, Netshoes, MadeiraMadeira, Americanas/SkyHub e Leroy Merlin. A disponibilidade depende da conta, do provedor e do plano.
 
-= Do I need a VilaHub account? =
+= Preciso de uma conta VilaHub? =
 
-Yes for marketplace operations. The WordPress plugin is free and GPL, but it is a client of the external VilaHub service and requires an authorized company account.
+Sim, para operações de marketplace. O plugin do WordPress é gratuito e licenciado em GPL, mas é um cliente do serviço externo VilaHub e requer uma conta de empresa autorizada.
 
-= Does the plugin work offline? =
+= O plugin funciona offline? =
 
-No. Marketplace authorization, publication, order receiving and supported fiscal or shipping operations require VilaHub and the relevant provider.
+Não. Autorização de marketplace, publicação, recebimento de pedidos e operações fiscais ou de envio compatíveis exigem o VilaHub e o provedor correspondente.
 
-= Are fiscal documents emitted automatically? =
+= Os documentos fiscais são emitidos automaticamente? =
 
-No. Fiscal and shipping actions depend on channel capability, configuration and a separate user confirmation.
+Não. Ações fiscais e de envio dependem da capacidade do canal, da configuração e de uma confirmação separada do usuário.
 
-= Where can I find installation help? =
+= Onde encontro ajuda para instalação? =
 
-Visit https://vilahub.com.br/ajuda/plugin-woocommerce-instalacao for the installation and first-test guide.
+Visite https://vilahub.com.br/ajuda/plugin-woocommerce-instalacao para o guia de instalação e primeiro teste.
 
 == Screenshots ==
 
-1. The VilaHub home screen explains the connection between the WooCommerce store, marketplace accounts and explicit publication confirmation.
-2. WooCommerce product list with the VilaHub destination selector and product-restriction status.
-3. Marketplace connection screen hosted by the authorized VilaHub service.
-4. Separate marketplace orders screen with integration, status, fiscal, inventory and total fields.
+1. A tela inicial do VilaHub explica a conexão entre a loja WooCommerce, as contas de marketplace e a confirmação explícita de publicação.
+2. Lista de produtos do WooCommerce com o seletor de destino do VilaHub e o status de restrição do produto.
+3. Tela de conexão de marketplace hospedada pelo serviço VilaHub autorizado.
+4. Tela separada de pedidos de marketplace com integração, status, dados fiscais, estoque e total.
 
 == Changelog ==
 
+= 1.0.9 =
+* Traduz para o português do Brasil todo o conteúdo exibido no diretório do WordPress.org, incluindo descrição, instalação, perguntas frequentes, capturas, histórico e avisos de atualização.
+* Mantém inalterados o código e os fluxos funcionais da versão 1.0.8.
+
 = 1.0.8 =
-* Preserves structured OAuth error details from VilaHub instead of showing only a generic connection failure.
-* Distinguishes rate limits, temporary service unavailability and invalid responses during store authorization.
-* Accepts empty successful revoke responses and case-insensitive Bearer token types.
+* Preserva os detalhes estruturados dos erros OAuth do VilaHub, em vez de exibir apenas uma falha genérica de conexão.
+* Diferencia limite de tentativas, indisponibilidade temporária do serviço e respostas inválidas durante a autorização da loja.
+* Aceita respostas vazias de sucesso na revogação e tipos de token Bearer sem diferenciar maiúsculas de minúsculas.
 
 = 1.0.7 =
-* Repositions the plugin name around WooCommerce and the supported sales channels.
-* Replaces the generic WooCommerce tag with specific marketplace terms.
-* Adds TikTok Shop as a directory tag while retaining Amazon.
-* Keeps plugin behavior unchanged from version 1.0.6.
+* Reposiciona o nome do plugin em torno do WooCommerce e dos canais de venda compatíveis.
+* Substitui a tag genérica WooCommerce por termos específicos de marketplace.
+* Adiciona TikTok Shop como tag do diretório e mantém Amazon.
+* Mantém o comportamento do plugin inalterado em relação à versão 1.0.6.
 
 = 1.0.6 =
-* Enables the support assistant before the store is connected to VilaHub.
-* Uses the rate-limited public support conversation while keeping the full plugin knowledge base available.
-* Uses the current WordPress user's name and email only when the user explicitly transfers the conversation to human support.
-* Keeps marketplace, product, order, fiscal and billing behavior unchanged.
+* Habilita o assistente de suporte antes de a loja estar conectada ao VilaHub.
+* Usa a conversa pública de suporte com limite de requisições e mantém disponível toda a base de conhecimento do plugin.
+* Usa o nome e o e-mail do usuário atual do WordPress somente quando ele transfere explicitamente a conversa para o atendimento humano.
+* Mantém inalterados os comportamentos de marketplace, produtos, pedidos, fiscal e financeiro.
 
 = 1.0.5 =
-* Prevents repeated "start a new conversation" errors when the support chat token is missing.
-* Shows a single connection-required message and disables chat submission when the store is not connected to VilaHub.
-* Starts a new support conversation automatically when an existing token is unavailable.
-* Keeps marketplace, product, order, fiscal and billing behavior unchanged.
+* Evita erros repetidos de "iniciar uma nova conversa" quando o token do chat de suporte está ausente.
+* Exibe uma única mensagem de conexão obrigatória e desabilita o envio do chat quando a loja não está conectada ao VilaHub.
+* Inicia automaticamente uma nova conversa de suporte quando um token existente não está disponível.
+* Mantém inalterados os comportamentos de marketplace, produtos, pedidos, fiscal e financeiro.
 
 = 1.0.4 =
-* Updates the official plugin homepage to the WooCommerce integration landing page.
-* Adds an English directory README and preserves Portuguese through the WordPress.org translation system.
-* Adds frequently asked questions and contextual links to WooCommerce marketplace guides.
-* Replaces the generic integration tag with WooCommerce for directory discovery.
-* Keeps the functional behavior of version 1.0.3.
+* Atualiza a página oficial do plugin no diretório para a landing de integração WooCommerce.
+* Adiciona um LEIAME do diretório em inglês e preserva o português pelo sistema de tradução do WordPress.org.
+* Adiciona perguntas frequentes e links contextuais para os guias de marketplace do WooCommerce.
+* Substitui a tag genérica de integração por WooCommerce para descoberta no diretório.
+* Mantém o comportamento funcional da versão 1.0.3.
 
 = 1.0.3 =
-* Publishes the Portuguese presentation of the plugin in the WordPress.org directory.
-* Keeps the functional behavior of version 1.0.2.
+* Publica a apresentação em português do plugin no diretório do WordPress.org.
+* Mantém o comportamento funcional da versão 1.0.2.
 
 = 1.0.2 =
-* Adds the official banner, high-resolution banner and real administration screenshots.
-* Documents screenshots available in the WordPress.org gallery.
+* Adiciona banner oficial, banner de alta resolução e capturas reais da administração.
+* Documenta as capturas disponíveis na galeria do WordPress.org.
 
 = 1.0.1 =
-* Validates and sanitizes administrative fiscal fields, item links, returned quantities, identifiers and certificate input.
-* Limits activation notices to Plugins and VilaHub administration screens.
-* Distributes the support interface as readable code and documents that the plugin has no compilation or minification step.
+* Valida e sanitiza campos fiscais administrativos, vínculos de itens, quantidades devolvidas, identificadores e entrada de certificado.
+* Limita avisos de ativação às telas de Plugins e administração do VilaHub.
+* Distribui a interface de suporte como código legível e documenta que o plugin não possui etapa de compilação ou minificação.
 
 = 1.0.0 =
-* Initial public release.
+* Primeira versão pública.
 
 == Upgrade Notice ==
 
+= 1.0.9 =
+Traduz para o português o conteúdo exibido pelo plugin no diretório do WordPress.org. Nenhuma migração ou alteração de configuração é necessária.
+
 = 1.0.8 =
-Fixes store OAuth connection diagnostics and response handling. No migration or configuration change is required.
+Corrige os diagnósticos e o tratamento das respostas OAuth da conexão da loja. Nenhuma migração ou alteração de configuração é necessária.
 
 = 1.0.7 =
-Directory name and discovery update. No migration or configuration change is required.
+Atualização do nome e da descoberta no diretório. Nenhuma migração ou alteração de configuração é necessária.
 
 = 1.0.6 =
-Allows the plugin support assistant to be used before the store is connected.
+Permite usar o assistente de suporte do plugin antes de a loja ser conectada.
 
 = 1.0.5 =
-Fixes the support assistant state when the store connection is missing or a conversation token has expired.
+Corrige o estado do assistente de suporte quando a conexão da loja está ausente ou um token da conversa expirou.
 
 = 1.0.4 =
-Directory metadata and discovery update. No functional migration or configuration change is required.
+Atualização de metadados e descoberta no diretório. Nenhuma migração ou alteração funcional é necessária.

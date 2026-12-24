@@ -6,8 +6,8 @@ A versão estável publicada no WordPress.org recebe correções de segurança. 
 
 | Versão | Suporte |
 | --- | --- |
-| 1.0.7 | Sim |
-| 1.0.6 e anteriores | Atualizar para 1.0.7 |
+| 1.0.9 | Sim |
+| 1.0.8 e anteriores | Atualizar para 1.0.9 |
 
 ## Como relatar
 

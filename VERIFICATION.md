@@ -1,46 +1,44 @@
-# Verificação da versão 1.0.8
+# Verificação da versão 1.0.9
 
 Data: 24/12/2026
 
 ## Escopo
 
-A versão 1.0.8 corrige o tratamento das respostas OAuth do VilaHub:
+A versão 1.0.9 traduz para o português do Brasil todo o conteúdo exibido pelo plugin no diretório do WordPress.org:
 
-- preserva a descrição segura devolvida pelo serviço quando a conexão é recusada por validação;
-- diferencia limite de tentativas, indisponibilidade temporária e resposta HTTP inválida;
-- compara códigos OAuth sem diferenciar maiúsculas de minúsculas;
-- aceita respostas 204 sem corpo e objeto vazio na revogação;
-- aceita o tipo de token Bearer sem diferenciar maiúsculas de minúsculas.
+- descrição curta e descrição completa;
+- instalação, perguntas frequentes e descrições das capturas;
+- títulos internos de serviço externo, código-fonte, planos e operações compatíveis;
+- histórico de todas as versões e avisos de atualização.
+
+Os cabeçalhos técnicos exigidos pelo parser do WordPress.org permanecem em inglês para preservar as abas do diretório; eles não são exibidos como mensagens ao usuário. O código funcional permanece igual ao da versão 1.0.8.
 
 ## Validação técnica
 
-- Todos os arquivos PHP passaram em `php -l` com PHP 8.3.38.
-- `php tests/oauth-test.php` passou, cobrindo sucesso 201, invalid_grant, invalid_client, campo inválido, 429 com Retry-After, 503 com HTML, rejeição sem descrição, falha de rede do WordPress, JSON inválido, revogação 204/objeto vazio e token Bearer.
-- `php tests/support-chat-test.php` passou.
-- O cabeçalho do plugin declara `Version: 1.0.8`.
-- `VILAHUB_WC_VERSION` está em `1.0.8`.
-- O `readme.txt` declara `Stable tag: 1.0.8`.
+- O bootstrap passou em `php -l` com PHP 8.3.38.
+- `tests/oauth-test.php` passou, preservando a validação do fluxo OAuth da versão 1.0.8.
+- `tests/support-chat-test.php` passou.
+- O `readme.txt` está em UTF-8 sem BOM e contém todos os cabeçalhos esperados.
+- O cabeçalho declara `Version: 1.0.9`, `VILAHUB_WC_VERSION` está em `1.0.9` e o `readme.txt` declara `Stable tag: 1.0.9`.
 
-## Contrato público conferido
+## Conteúdo oficial conferido
 
-Em 24/12/2026, o endpoint `POST /api/oauth/requests` aceitou o mesmo formato PKCE gerado pelo plugin para a loja afetada e respondeu `201 Created` com URL de autorização válida. O endpoint `POST /api/oauth/token` respondeu com JSON e códigos OAuth estruturados para entradas inválidas. O endpoint `POST /api/oauth/revoke` respondeu `200` com objeto JSON vazio.
-
-O método `VilaHub_OAuth::http` corrigido também foi executado contra esses três endpoints públicos com um código fictício: a criação retornou URL válida, o token inválido foi classificado como `invalid_grant` e a revogação retornou o objeto vazio esperado. Nenhum token real foi obtido ou armazenado.
-
-## Limite da validação
-
-Não havia sessão administrativa autenticada da loja disponível neste ambiente. Por isso, a troca de um código de autorização real e a gravação dos tokens no WordPress não puderam ser executadas de ponta a ponta. Depois da atualização, uma nova tentativa de conexão exibirá a causa específica caso o VilaHub ainda recuse a autorização.
+- A API do WordPress.org respondeu com a versão `1.0.9`.
+- As seções oficiais de descrição, instalação, FAQ, changelog e capturas foram retornadas em português.
+- Os títulos internos retornados pela API estão em português.
+- A verificação automática não encontrou palavras comuns em inglês no texto renderizado pelas seções oficiais.
 
 ## Publicação
 
-A versão 1.0.8 foi publicada no diretório oficial do WordPress.org:
+- Trunk: revisão SVN `3888912`.
+- Tag `tags/1.0.9`: revisão SVN `3888913`.
+- Pacote oficial: `https://downloads.wordpress.org/plugin/vilahub-for-woocommerce.1.0.9.zip`.
+- Tamanho: 467.044 bytes.
+- Conteúdo: 38 arquivos.
+- SHA-256: `64f70618cc7d3001210aa6f6075547fc2d22903016cba8a102f0a5d5eae3da0`.
 
-- Trunk: revisão SVN `3888907`.
-- Tag `tags/1.0.8`: revisão SVN `3888908`.
-- A API do WordPress.org respondeu com a versão `1.0.8` em 24/12/2026.
-- Pacote oficial: `https://downloads.wordpress.org/plugin/vilahub-for-woocommerce.1.0.8.zip`.
-- Tamanho: 466.551 bytes.
-- Conteúdo: 38 arquivos e 4 diretórios, idêntico à estrutura da versão anterior.
-- SHA-256: `fd3e9440819b3ac6c421e49d8606806df83c38bd9ba27e980e42ae9549fe0521`.
+O ZIP oficial foi baixado e conferido: o bootstrap declara `Version: 1.0.9`, o readme declara `Stable tag: 1.0.9`, as mensagens visíveis estão em português e as frases em inglês da versão anterior não estão presentes.
 
-O pacote oficial foi baixado e conferido: o bootstrap declara `Version: 1.0.8`, `VILAHUB_WC_VERSION` está em `1.0.8`, o `readme.txt` declara `Stable tag: 1.0.8` e a classe OAuth contém a correção publicada.
+## Conclusão
+
+A correção de idioma foi publicada no diretório oficial do WordPress.org e está disponível para atualização pelas lojas.

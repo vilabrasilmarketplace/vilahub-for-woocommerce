@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## 1.0.9
+
+- Traduz para o português do Brasil todo o conteúdo exibido no diretório do WordPress.org, incluindo descrição, instalação, perguntas frequentes, capturas, histórico e avisos de atualização.
+- Mantém inalterados o código e os fluxos funcionais da versão 1.0.8.
+
 ## 1.0.8
 
 - Preserva os erros estruturados devolvidos pelo VilaHub durante a autorização da loja, em vez de exibir apenas uma falha genérica.

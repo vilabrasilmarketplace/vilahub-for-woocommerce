@@ -1,7 +1,7 @@
 <?php
 
 define('ABSPATH', __DIR__ . '/');
-define('VILAHUB_WC_VERSION', '1.0.8');
+define('VILAHUB_WC_VERSION', '1.0.9');
 
 $GLOBALS['oauth_responses'] = array();
 $GLOBALS['oauth_request'] = null;
@@ -108,7 +108,7 @@ oauth_queue(array(
 $started = $http->invoke(null, 'requests', array('client_id' => 'vilahub-woocommerce'));
 oauth_assert(($started['request_id'] ?? '') === 'request-ok', 'The authorization request response was not preserved.');
 oauth_assert(($GLOBALS['oauth_request']['url'] ?? '') === 'https://vilahub.com.br/api/oauth/requests', 'Unexpected authorization endpoint.');
-oauth_assert(($GLOBALS['oauth_request']['args']['headers']['User-Agent'] ?? '') === 'VilaHub-WooCommerce/1.0.8', 'The OAuth request must identify the plugin.');
+oauth_assert(($GLOBALS['oauth_request']['args']['headers']['User-Agent'] ?? '') === 'VilaHub-WooCommerce/1.0.9', 'The OAuth request must identify the plugin.');
 
 // Códigos OAuth são comparados sem diferenciar maiúsculas de minúsculas.
 oauth_queue(array(
